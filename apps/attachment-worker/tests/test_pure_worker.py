@@ -162,6 +162,27 @@ def open_job(tmp_path, payload):
     return {"path": str(tmp_path), "fd": fd}
 
 
+# -------------------------------------------------------------------------- image
+
+def test_alpha_png_normalizes_without_jpeg_branch(tmp_path):
+    import io
+
+    from PIL import Image
+
+    from attachment_worker.parsers import image as image_parser
+
+    buffer = io.BytesIO()
+    Image.new("RGBA", (700, 700), (255, 0, 0, 128)).save(buffer, format="PNG")
+    job = open_job(tmp_path, buffer.getvalue())
+    result = common.Result("11111111-2222-3333-4444-555555555555", 1)
+    image_parser.parse({"media_type": "image/png", "category": "image"}, job, result, None)
+    assert any(artifact["kind"] == "image" and artifact["name"] == "out-0.png"
+               for artifact in result.artifacts)
+    normalized = os.path.join(str(tmp_path), "out-0.png")
+    assert os.path.exists(normalized)
+    assert os.path.getsize(normalized) <= 1024 * 1024
+
+
 # -------------------------------------------------------------------------- oxml
 
 def test_xml_entities_rejected():

@@ -95,7 +95,7 @@ def _encode(job, result, pixels, deadline):
     candidates = _candidates(pixels, Image)
     saved = None
     for compression, image, media in candidates:
-        if compression:
+        if compression == "steps":
             for quality in JPEG_STEPS:
                 saved = _write(job, "out-0.jpg", image, "JPEG", quality=quality, ceiling=MAX_IMAGE_BYTES)
                 if saved is not None:
